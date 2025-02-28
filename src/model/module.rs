@@ -21,6 +21,7 @@ pub struct Module {
 
     pub help: Option<String>,
 
+    pub contextual: bool,
     pub selects: Vec<Dependency<String>>,
     pub imports: Vec<Dependency<String>>,
     pub provides: Option<Vec<String>>,
@@ -59,6 +60,7 @@ impl Module {
             name,
             context_name: context_name.unwrap_or_else(|| "default".to_string()),
             help: None,
+            contextual: false,
             selects: Vec::new(),
             imports: Vec::new(),
             provides: None,

@@ -156,6 +156,8 @@ enum StringOrVecString {
 struct YamlModule {
     #[serde(default = "default_none", deserialize_with = "check_module_name")]
     name: Option<String>,
+    #[serde(default = "default_as_false")]
+    contextual: bool,
     context: Option<StringOrVecString>,
     help: Option<String>,
     depends: Option<Vec<StringOrMapVecString>>,
@@ -667,6 +669,7 @@ pub fn load(
             defaults,
         );
 
+        m.contextual = module.contextual;
         m.help.clone_from(&module.help);
 
         // convert module dependencies
