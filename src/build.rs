@@ -133,6 +133,18 @@ impl<'a> Resolver<'a> {
             }
         }
 
+        // If `contextual` is true, the current module must be explicitly provided by some other
+        // enabled module.
+        if module.contextual {
+            if let Some(provided) = &self.build.build_context.provided {
+                if provided.get(&module.name).is_none() {
+                    return Ok(());
+                }
+            } else {
+                return Ok(());
+            }
+        }
+
         // register this module's conflicts
         if let Some(conflicts) = &module.conflicts {
             self.disabled_modules.extend(conflicts.iter().cloned());
