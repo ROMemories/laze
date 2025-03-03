@@ -96,6 +96,18 @@ impl<'a> Resolver<'a> {
             return Ok(());
         }
 
+        // If `contextual` is true, the current module must be explicitly provided by some other
+        // enabled module.
+        if module.contextual {
+            if let Some(provided) = &self.build.build_context.provided {
+                if provided.get(&module.name).is_none() {
+                    return Ok(());
+                }
+            } else {
+                return Ok(());
+            }
+        }
+
         if self.disabled_modules.contains(&module.name) {
             return Err(anyhow!("\"{}\" is disabled/conflicted", module.name));
         }
@@ -130,18 +142,6 @@ impl<'a> Resolver<'a> {
                     self.reset(state);
                     bail!("provides disabled/conflicted module \"{}\"", provided);
                 }
-            }
-        }
-
-        // If `contextual` is true, the current module must be explicitly provided by some other
-        // enabled module.
-        if module.contextual {
-            if let Some(provided) = &self.build.build_context.provided {
-                if provided.get(&module.name).is_none() {
-                    return Ok(());
-                }
-            } else {
-                return Ok(());
             }
         }
 
